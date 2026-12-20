@@ -1,25 +1,34 @@
-import os
+# Alarm clock review, one line, no mercy for the snooze button.
+"""Write the alarm-clock review line to the entry file."""
 
-ENTRY = 'One star: it screams at 6 a.m. like I owe it money, then lets me negotiate nine more minutes like a hostage with a snooze button.'
-MAX_CHARS = 140  # the gate accepts 1..140 characters
+from os import makedirs
+from os.path import join
+
+ENTRY = "One star: it screams at 6 a.m. like I owe it money, then lets me negotiate nine more minutes like a hostage with a snooze button."
+LIMIT = 140
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_entry():
+    cleaned = ENTRY.strip()
+    if not 1 <= len(cleaned) <= LIMIT:
+        raise ValueError("alarm review line is outside the gate")
+    return cleaned
+
+
+def destination():
+    folder = "/output"
+    try:
+        makedirs(folder, exist_ok=True)
+    except OSError:
+        return "entry.txt"
+    return join(folder, "entry.txt")
 
 
 def main():
-    out_dir = "/output"
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-    except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+    target = destination()
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(checked_entry())
+    return 0
 
 
-if __name__ == "__main__":
-    main()
+raise SystemExit(main())
